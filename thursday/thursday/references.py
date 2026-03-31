@@ -1,5 +1,4 @@
 #test
-
 BUSINESS_TYPE = [
     ("ecommerce", "E-commerce / Retail"),
     ("finance", "Banking / Finance / Insurance"),

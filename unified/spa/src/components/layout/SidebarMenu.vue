@@ -30,6 +30,7 @@ defineProps<{
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  font-size: 0.875rem;
   text-decoration: none;
   color: var(--bs-secondary-color);
   transition:

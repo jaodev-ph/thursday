@@ -10,9 +10,10 @@ from api.v1.ext import ExtSchema, DefaultResponsesWith, PostResultSchema, PostSu
     SOCKETIO_REDIS_HOST, SOCKETIO_REDIS_CHANNEL, REDIS_PASSWORD, parseValidationError, FILES_PARAMETERS
 
 from thursday.settings import APP_TITLE
-from thursday.vector_service import VectorService, vector_client
-
+from api.v1.classes.vector_db import VectorDB, vector_client
+from api.v1.classes.llm_provider import LLMProvider
 import ollama
+
 
 TAGS = ['Chat']
 log = getLogger(f"{APP_TITLE}.api.v1.embeddings")
@@ -53,7 +54,8 @@ class EmbeddingPostView(ExtSwaggerView):
         form = request.json
         args = EmmbeddingPostViewSchema.postmap(form)
         id_prefix = args.get('id_prefix')
-        collection = VectorService(args.get('collection_name'))
+        embedder = LLMProvider().embed()
+        collection = VectorDB(args.get('collection_name'), embedder)
         documents = args.get('documents', [])
         metadatas = args.get('metadatas', [])
         log.info('metadatas;: %s', metadatas)

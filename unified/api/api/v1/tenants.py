@@ -61,7 +61,6 @@ class TenantPostInquiryViewSchema(ExtSwaggerView):
         required_filters = {}
         log.info('request.json: %s', request.form)
         records, recordsTotal = Tenant.search(request.json, [], required_filters)
-        time.sleep(5)
         return jsonify({'total': recordsTotal, 'items': records })
 
 

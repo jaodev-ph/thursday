@@ -2,33 +2,27 @@ import chromadb
 from chromadb.utils import embedding_functions
 from logging import getLogger
 
-from thursday.settings import VECTOR_CONFIG
+from thursday.settings import VECTORDB_CONFIG
 
 log = getLogger('thursday.vectors')
 import ollama
+from api.v1.classes.llm_provider import LLMProvider
 
-vector_client = chromadb.HttpClient(host=VECTOR_CONFIG.get('host'), port=VECTOR_CONFIG.get('port'))
+vector_client = chromadb.HttpClient(host=VECTORDB_CONFIG.get('host'), port=VECTORDB_CONFIG.get('port'))
 log.info('vectorDB connecting: %s', vector_client)
 
-class VectorService:
-    def __init__(self, collection_name="default_collection"):
-        """Initialize service with a specific collection."""
+class VectorDB:
+    def __init__(self, collection_name="default_collection", embedder: LLMProvider = None):
         self.collection_name = collection_name
         self.collection = vector_client.get_or_create_collection(collection_name)
-
+        self.embedder = embedder
+        log.info('VectorDB initialized: collection=%s embedder=%s', collection_name, embedder)
 
     def add(self, ids=None, documents=None, metadatas=None):
-        ids = ids
-        documents = documents
-        metadatas = metadatas
         embeddings = []
         if documents:
-            response = ollama.embed(
-                model="mxbai-embed-large",
-                input=documents
-            )
-            log.info('response: %s', response)
-            embeddings = response.embeddings
+            embeddings = self.embedder.embed_documents(documents)
+        log.info('embeddings: %s', embeddings)
         return self.collection.add(ids=ids, documents=documents, metadatas=metadatas, embeddings=embeddings)
 
     def batch_add(self, docs=None):

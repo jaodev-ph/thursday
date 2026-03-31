@@ -80,6 +80,6 @@ s3_bucket: swift
 gmap_apikey: AIzaSyCPWpYiyZPZTIoVN791X-zpwPDABRRh5u4
 
 #AI
-VECTOR_CONFIG:
+VECTORDB_CONFIG:
     host: chromadb
     port: 8000
