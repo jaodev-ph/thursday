@@ -80,6 +80,13 @@ s3_bucket: swift
 gmap_apikey: AIzaSyCPWpYiyZPZTIoVN791X-zpwPDABRRh5u4
 
 #AI
-VECTORDB_CONFIG:
+CHROMA_DB_CONFIG:
     host: chromadb
     port: 8000
+
+PGVECTOR_DB_CONFIG:
+    host: pgvector_db
+    port: 5432
+    database: vector_db
+    username: postgres
+    password: password

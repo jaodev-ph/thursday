@@ -10,19 +10,23 @@ from api.v1.ext import ExtSchema, DefaultResponsesWith, PostResultSchema, PostSu
     SOCKETIO_REDIS_HOST, SOCKETIO_REDIS_CHANNEL, REDIS_PASSWORD, parseValidationError, FILES_PARAMETERS
 
 from thursday.settings import APP_TITLE
-from api.v1.classes.vector_db import VectorDB, vector_client
-from api.v1.classes.llm_provider import LLMProvider
-import ollama
+from api.v1.classes.chroma_db import ChromaDB, vector_client
+from api.v1.classes.pgvector_db import PGVectorDB
+from api.v1.llms import get_llm
 
 
 TAGS = ['Chat']
 log = getLogger(f"{APP_TITLE}.api.v1.embeddings")
+embedding = get_llm("gemini").embedding
 
 class EmmbeddingPostViewSchema(ExtSchema):
     collection_name = fields.String(required=True)
     id_prefix = fields.String(required=True)
     documents = fields.List(fields.String(), required=True, default=[])
     metadatas = fields.List(fields.Dict(), required=True, default=[])
+
+class EmbeddingDeleteViewSchema(ExtSchema):
+    selected_ids = fields.List(fields.String(), required=True)
 
 class EmbeddingPostView(ExtSwaggerView):
     tags = TAGS
@@ -54,21 +58,11 @@ class EmbeddingPostView(ExtSwaggerView):
         form = request.json
         args = EmmbeddingPostViewSchema.postmap(form)
         id_prefix = args.get('id_prefix')
-        embedder = LLMProvider().embed()
-        collection = VectorDB(args.get('collection_name'), embedder)
-        documents = args.get('documents', [])
-        metadatas = args.get('metadatas', [])
-        log.info('metadatas;: %s', metadatas)
-        for i, doc in enumerate(documents):
-            vid = f"{id_prefix}_{i}"
-            collection.add(
-                ids=[vid],
-                documents=[doc],
-                metadatas=[metadatas[i]]
-            )
+        collection_name = f"tenant_{args.get('collection_name')}"
+        collection = PGVectorDB(embedding, collection_name)
+        result = collection.store(args)
+        log.info('result: %s', result)
         return jsonify({'response': args}), 200
-
-
 
 
 
@@ -78,6 +72,16 @@ class EmbeddingDeleteView(ExtSwaggerView):
         'in': 'path',
         'name': 'collection_name',
         'type': 'string',
+        'required': True,
+        'description': 'Collection Name'
+    }, 
+    {
+        'in': 'body',
+        'name': 'body',
+        'type': 'object',
+        'schema': EmbeddingDeleteViewSchema,
+        'required': False,
+        'description': 'Body',
     }]
     responses = DefaultResponsesWith({
         '200': {
@@ -94,12 +98,19 @@ class EmbeddingDeleteView(ExtSwaggerView):
         'ApiKeyAuth': [],
         'JWT': []
     }]
-    def delete(self, collection_name):
+    def delete(self, collection_name: str = None):
         """ 
         Embedding Post View
         """
-        log.info('list: %s', vector_client.list_collections())
+        args = EmbeddingDeleteViewSchema.postmap(request.json)
+        ids = args.get('selected_ids', None)
+        log.info('ids: %s', ids)
         log.info('collection_name: %s', collection_name)
-        result = vector_client.delete_collection(collection_name)
+        pg_vector = PGVectorDB(embedding, collection_name)
+        result = None
+        if ids is not None:
+            result = pg_vector.delete_by_ids(ids)
+        else:
+            result = pg_vector.delete()
         log.info('result: %s', result)
-        return jsonify({'message': "Successful Deleted"}), 200
+        return jsonify({'message': "Successful Deleted", 'result': result}), 200

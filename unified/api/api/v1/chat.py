@@ -9,21 +9,20 @@ from api.v1.ext import ExtSchema, DefaultResponsesWith, PostResultSchema, PostSu
     PAGINATION_PARAMETERS, ReferencesDictSchema, DatatableViewSchemaResponseSchema, DatatableViewSchema, DeleteSelectedViewSchema , \
     SOCKETIO_REDIS_HOST, SOCKETIO_REDIS_CHANNEL, REDIS_PASSWORD, parseValidationError, FILES_PARAMETERS
 
-
-from api.v1.classes.llm_provider import LLMProvider
+from langchain.chat_models import init_chat_model
+from langchain.messages import HumanMessage, AIMessage, SystemMessage
 
 import ollama
+from api.v1.llms import get_llm
 
 TAGS = ['Chat']
 log = getLogger(f"chat.api.v1.chat")
 
 
-
-
 class ChatPostViewSchema(ExtSchema):
     question = fields.Str(required=True)
     tenant_id = fields.ObjectId(required=False)
-
+    model_name = fields.Str(required=False)
 
 
 class ChatPostView(ExtSwaggerView):
@@ -54,9 +53,6 @@ class ChatPostView(ExtSwaggerView):
         Chat post view
         """ 
         args = ChatPostViewSchema.postmap(request.json) 
-        provider = LLMProvider(name="gemini")
-        llm = provider.instance()
-        response = llm.invoke(args.get('question'))
+        response = get_llm("gemini", model_name="gemini-2.5-flash-lite").rag_chat(args.get('question'), intents=["services", "products"])
         log.info('response: %s', response)
-
-        return jsonify({'response': response.content, 'usage': response.usage_metadata }), 200
+        return jsonify(response), 200

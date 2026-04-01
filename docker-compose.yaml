@@ -51,7 +51,8 @@ services:
             - base
             - mongodb
             # - ollama
-            - chromadb
+            # - chromadb
+            - pgvector_db
         volumes:
             - ./unified/api:/srv/app
             - ./thursday:/srv/thursday
@@ -94,16 +95,27 @@ services:
     #         - thursday-ollama-data:/root/.ollama
     #     restart: unless-stopped
 
-    chromadb:
-        image: ghcr.io/chroma-core/chroma:latest
-        container_name: thursday_chroma
-        ports:
-            - "8000:8000"
-        volumes:
-            - thursday-chroma-data:/data
+    # chromadb:
+    #     image: ghcr.io/chroma-core/chroma:latest
+    #     container_name: thursday_chroma
+    #     ports:
+    #         - "8000:8000"
+    #     volumes:
+    #         - thursday-chroma-data:/data
+    #     environment:
+    #         - CHROMA_DB_IMPL=duckdb+parquet
+    #         - CHROMA_PERSIST_DIRECTORY=/data
+    pgvector_db:
+        image: pgvector/pgvector:pg17
+        container_name: thursday_pgvector_db
         environment:
-            - CHROMA_DB_IMPL=duckdb+parquet
-            - CHROMA_PERSIST_DIRECTORY=/data
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: password
+            POSTGRES_DB: vector_db
+        ports:
+        - "5432:5432"
+        volumes:
+        - thursday-pgvector-data:/var/lib/postgresql/data
 
     nginx:
         container_name: thursday_nginx
@@ -121,4 +133,5 @@ volumes:
     thursday-mongodb-data:
     # thursday-ollama-data:
     thursday-chroma-data:
+    thursday-pgvector-data:
 
