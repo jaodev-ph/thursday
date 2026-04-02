@@ -20,7 +20,9 @@ const emit = defineEmits<{
         <i :class="sidebarOpen ? ['bi', 'bi-list', 'navbar-icon'] : ['bi', 'bi-menu-button', 'navbar-icon']" aria-hidden="true"></i>
       </button>
 
-      <div class="fw-semibold text-truncate flex-grow-1">{{ title }}</div>
+      <div class="fw-semibold text-truncate flex-grow-1">
+        {{ $route.meta?.title || title }}
+      </div>
 
       <div class="d-flex gap-2">
         <div class="form-check form-switch d-flex align-items-center">

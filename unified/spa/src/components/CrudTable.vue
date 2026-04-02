@@ -43,6 +43,14 @@ const requestSortBy = computed(() => {
   return sortBy.value
 })
 
+function formatFieldValue(key: string, value: unknown, item: Record<string, unknown>) {
+  const col = props.crud.fields.find((c) => c.key === key)
+  if (col?.formatter) {
+    return col.formatter(String(value ?? ''), key, item)
+  }
+  return value
+}
+
 const startRow = computed(() => (filteredRows.value === 0 ? 0 : (currentPage.value - 1) * pageSize.value + 1))
 const endRow = computed(() => Math.min(currentPage.value * pageSize.value, filteredRows.value))
 
@@ -174,7 +182,19 @@ onBeforeUnmount(() => {
           </template>
 
           <template #cell(clickable)="row">
-            <span class="crud-link">{{ row.value }}</span>
+            <router-link
+                v-if="props.crud.components && props.crud.components.detail && row.item && row.item._id"
+                :to="{ name: props.crud.components.detail, params: { _id: row.item._id } }"
+                class="crud-link"
+              >
+              {{
+                  formatFieldValue(
+                    'clickable',
+                    row.value,
+                    (row.item ?? {}) as Record<string, unknown>,
+                  )
+                }}
+            </router-link>
           </template>
         </BTable>
       </div>

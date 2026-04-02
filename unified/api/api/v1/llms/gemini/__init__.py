@@ -3,9 +3,12 @@ import os
 from typing import Any, Dict
 from logging import getLogger
 from api.v1.classes.chroma_db import ChromaDB
+from api.v1.classes.pgvector_db import PGVectorDB
 log = getLogger("api.v1.llms.gemini")
 from api.v1.ext import abort
 from thursday.models.usage import Usage
+from api.v1.prompts import build_prompt
+from api.v1.prompts.intent import INTENT_CONFIG
 
 MODELS = {
     "gemini-2.5-flash-lite": {"description": "Gemini 2.5 Flash-Lite"},
@@ -62,7 +65,8 @@ class Gemini:
             log.info('error: %s', str(e))
             return abort(429, message=f"An unexpected error occurred in Gemini chat: {e}")
 
-    def detect_intent(self, query: str, intents: list[str]) -> str:
+    def detect_intent(self, query: str) -> str:
+        intents = INTENT_CONFIG.keys()
         prompt = f"""
         Classify the following user query into one of these intents:
             {chr(10).join([f"- {intent}" for intent in intents])}
@@ -71,59 +75,43 @@ class Gemini:
         """
         return self.chat(prompt)
 
-    def rag_chat(self, query: str, intents: list[str]) -> Dict[str, Any]:
-        if intents is None:
-            raise ValueError("intents is empty")
-        intent_result = self.detect_intent(query, intents=intents)
-        # embedding and vector db
-        log.info('intent_result: %s', intent_result)
-        collection_name = f"tenant_{intent_result.get('response')}"
-        vs = ChromaDB(collection_name=collection_name, embedding=self.embedding)
+    def rag_chat(self, query: str) -> Dict[str, Any]:
+        log.info('query: %s', query)
+        intent = self.detect_intent(query).get('response', None)
+        if intent is None:
+            raise ValueError("cannot detect intent")
+        log.info('intent: %s', intent)
+        
+        collection_name = f"tenant_{intent}"
 
-        # embed query and search
-        query_embedding = self.embedding.embed_query(query)
-        results = vs.collection.query(
-            query_embeddings=[query_embedding],
-            n_results=3,
-        )
+        # PGVector instead of ChromaDB
+        db = PGVectorDB(embeddings=self.embedding, collection_name=collection_name)
 
-        log.info('cs_count: %s', vs.collection.count())
+        # Embed query and search
+        results = db.vectorstore.similarity_search_with_score(query, k=3)
         log.info('results: %s', results)
 
-        docs = results["documents"][0]
-        metadatas = results["metadatas"][0]
+        # Build enriched context from metadata
+        docs = []
+        enriched_docs = []
+        metadatas = []
+
+        for doc, score in results:
+            metadata = doc.metadata
+            metadata["score"] = score
+            metadatas.append(metadata)
+            docs.append(doc.page_content)
         log.info('metadatas: %s', metadatas)
 
-        enriched_docs = []
-        for doc, metadata in zip(docs, metadatas):
-            log.info('doc: %s', doc)
-            log.info('metadata: %s', metadata)
-            enriched_docs.append(
-                f"{metadata.get('name')} | "
-                f"₱{metadata.get('price')} | "
-                f"⭐{metadata.get('rating')} | "
-                f"BestSeller={metadata.get('best_seller')}"
-            )
-        context = "\n".join(enriched_docs)
-
-        prompt = f"""
-            User question: {query}
-
-            Use ONLY this info:
-            {context}
-            Rules:
-                - If asked for best sellers, prioritize items where Best Seller = true
-                - If multiple, rank by rating
-                - Be concise
-            Answer clearly and short.
-        """
-
-        # llm
+        prompt = build_prompt(query, metadatas, intent)
+        log.info('prompt: %s', prompt)
+        # LLM
         answer = self.chat(prompt)
         log.info('answer: %s', answer)
+
         return {
-            "intent": intent_result.get("response"),
+            "intent": intent,
             "answer": answer.get("response"),
             "usage": answer.get("usage"),
             "sources": docs
-        }   
+        }

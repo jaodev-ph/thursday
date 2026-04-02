@@ -22,7 +22,6 @@ log = getLogger(f"chat.api.v1.chat")
 class ChatPostViewSchema(ExtSchema):
     question = fields.Str(required=True)
     tenant_id = fields.ObjectId(required=False)
-    model_name = fields.Str(required=False)
 
 
 class ChatPostView(ExtSwaggerView):
@@ -53,6 +52,6 @@ class ChatPostView(ExtSwaggerView):
         Chat post view
         """ 
         args = ChatPostViewSchema.postmap(request.json) 
-        response = get_llm("gemini", model_name="gemini-2.5-flash-lite").rag_chat(args.get('question'), intents=["services", "products"])
+        response = get_llm("gemini", model_name="gemini-2.0-flash-lite").rag_chat(args.get('question'))
         log.info('response: %s', response)
         return jsonify(response), 200

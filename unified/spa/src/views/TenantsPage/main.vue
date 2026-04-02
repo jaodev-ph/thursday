@@ -9,7 +9,9 @@ const tenantCrud: CrudConfig = {
       key: 'clickable',
       label: 'Name',
       sortable: true,
-      formatter: (_value, _key, item) => item.name,
+      formatter: (value:string, key: string, item: Record<string, unknown>) => {
+        return item.name as string
+      },
     },
     { key: 'contact_number', label: 'Contact Number', sortable: true },
     { key: 'address', label: 'Address', sortable: true },

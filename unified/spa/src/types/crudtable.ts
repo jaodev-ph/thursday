@@ -4,7 +4,7 @@ export type CrudColumn = {
     label: string
     sortable?: boolean
     thStyle?: Record<string, string>
-    formatter?: (value: unknown, key: string, item: Record<string, unknown>) => unknown
+    formatter?: (value: string, key: string, item: Record<string, unknown>) => string
 }
   
   export type DatatableViewParams = {
