@@ -17,6 +17,14 @@ const routes = [
       layout: 'landing',
     },
   },
+  {
+    'path': '/login',
+    'name': 'login',
+    component: () => import('@/views/LoginPage.vue'),
+    'meta': {
+      'layout': 'login',
+    },
+  },
   tenants,
   bots,
   customers,

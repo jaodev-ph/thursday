@@ -27,9 +27,10 @@ add_api_url_rules(app, [
 ])
 
 
-from api.v1.tenants import TenantPostView, TenantGetView, TenantPutView, TenantDeleteView, TenantPostInquiryViewSchema
+from api.v1.tenants import TenantPostView, TenantGetView, TenantPutView, TenantDeleteView, TenantPostInquiryViewSchema, TenantGetReferenceView
 add_api_url_rules(app, [
    ('/tenants/<objectid:_id>', TenantGetView, 'GET'),
+   ('/tenants/references', TenantGetReferenceView, 'GET'),
    ('/tenants', TenantPostView, 'POST'),
    ('/tenants/inquiry', TenantPostInquiryViewSchema, 'POST'),
    ('/tenants/<objectid:_id>', TenantPutView, 'PUT'),

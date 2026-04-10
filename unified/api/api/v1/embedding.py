@@ -10,7 +10,7 @@ from api.v1.ext import ExtSchema, DefaultResponsesWith, PostResultSchema, PostSu
     SOCKETIO_REDIS_HOST, SOCKETIO_REDIS_CHANNEL, REDIS_PASSWORD, parseValidationError, FILES_PARAMETERS
 
 from thursday.settings import APP_TITLE
-from api.v1.classes.chroma_db import ChromaDB, vector_client
+# from api.v1.classes.chroma_db import ChromaDB, vector_client
 from api.v1.classes.pgvector_db import PGVectorDB
 from api.v1.llms import get_llm
 

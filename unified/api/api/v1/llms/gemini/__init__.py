@@ -2,7 +2,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmb
 import os
 from typing import Any, Dict
 from logging import getLogger
-from api.v1.classes.chroma_db import ChromaDB
+# from api.v1.classes.chroma_db import ChromaDB
 from api.v1.classes.pgvector_db import PGVectorDB
 log = getLogger("api.v1.llms.gemini")
 from api.v1.ext import abort
@@ -15,6 +15,8 @@ MODELS = {
     "gemini-2.5-flash": {"description": "Gemini 2.5 Flash"},
     "gemini-2.5-pro": {"description": "Gemini 2.5 Pro"},
     "gemini-2.5-pro-exp": {"description": "Gemini 2.5 Pro Exp"},
+    "gemini-2.0-flash-lite": {"description": "Gemini 2.0 Flash-Lite"},
+    "gemini-2.0-flash-pro": {"description": "Gemini 2.0 Flash-Pro"},
 }
 
 EMBEDDING_MODELS = {

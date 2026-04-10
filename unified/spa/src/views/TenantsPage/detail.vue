@@ -25,11 +25,79 @@
           v-if="activeTab === 'general'"
           class="tab-content minimalist-pane"
         >
-          <h5 class="mb-3">General</h5>
-          <div class="text-muted small">
-            <!-- General tenant information goes here. -->
-            <span>Tenant overview coming soon.</span>
+        {{ fields }}
+        <form>
+          <div class="mb-3">
+            <label for="tenantName" class="form-label">Name</label>
+            <input
+              type="text"
+              id="tenantName"
+              class="form-control"
+              v-model="fields.name"
+              placeholder="Enter tenant name"
+            >
           </div>
+          <div class="mb-3">
+            <label for="tenantContactNumber" class="form-label">Contact Number</label>
+            <input
+              type="text"
+              id="tenantContactNumber"
+              class="form-control"
+              v-model="fields.contact_number"
+              placeholder="Enter contact number"
+            >
+          </div>
+          <div class="mb-3">
+            <label for="tenantEmail" class="form-label">Email Address</label>
+            <input
+              type="email"
+              id="tenantEmail"
+              class="form-control"
+              v-model="fields.email_address"
+              placeholder="Enter email address"
+            >
+          </div>
+          <div class="mb-3">
+            <label for="tenantAddress" class="form-label">Address</label>
+            <input
+              type="text"
+              id="tenantAddress"
+              class="form-control"
+              v-model="fields.address"
+              placeholder="Enter address"
+            >
+          </div>
+          <div class="mb-3">
+            <label for="tenantLogo" class="form-label">Logo URL</label>
+            <input
+              type="text"
+              id="tenantLogo"
+              class="form-control"
+              v-model="fields.logo"
+              placeholder="Enter logo URL"
+            >
+          </div>
+          <div class="mb-3">
+            <label for="tenantBotId" class="form-label">Bot ID</label>
+            <input
+              type="text"
+              id="tenantBotId"
+              class="form-control"
+              v-model="fields.bot_id"
+              placeholder="Enter bot ID"
+            >
+          </div>
+          <div class="mb-3">
+            <label for="tenantBusinessType" class="form-label">Business Type</label>
+            <input
+              type="text"
+              id="tenantBusinessType"
+              class="form-control"
+              v-model="fields.business_type"
+              placeholder="Enter business type"
+            >
+          </div>
+        </form>
         </div>
         <div
           v-else-if="activeTab === 'integration'"
@@ -52,13 +120,37 @@
           </div>
         </div>
       </div>
+    <div class="d-flex justify-content-center mt-4">
+      <div class=" me-2">
+        <router-link
+          :to="{ name: 'TenantsMain' }"
+          class="btn btn-outline-secondary"
+        >
+          <i class="bi bi-arrow-left-circle me-1"></i>
+          Back
+        </router-link>
+      </div>
+      <button
+        class="btn btn-primary"
+        type="submit"
+        form="tenant-detail-form"
+      >
+        <i class="bi bi-save"></i>
+        Save
+      </button>
+    </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import useCrudDetail from '@/composables/useCrudDetail'
 import { useRoute } from 'vue-router'
+
+const route = useRoute()
+console.log('route detail page', route.params._id)
+const { fields, onLoad } = useCrudDetail({ moduleName: 'tenants' })
 
 const tabs: Array<{
   key: 'general' | 'integration' | 'security'
@@ -71,11 +163,13 @@ const tabs: Array<{
 ]
 
 const activeTab = ref<'general' | 'integration' | 'security'>('general')
-const route = useRoute()
 
 onMounted(() => {
-  // For loading tenant data if needed in the future
+  console.log('on mounted detail')
+  onLoad()
+  console.log('fields_jao_detail', fields.value)
 })
+
 </script>
 
 <style scoped>

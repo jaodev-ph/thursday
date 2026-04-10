@@ -93,6 +93,24 @@ class TenantGetView(ExtSwaggerView):
         return jsonify({'record': result}), 200
 
 
+class TenantGetReferenceView(ExtSwaggerView):
+    tags = TAGS
+    parameters = []
+    responses = DefaultResponsesWith({
+        '200': {
+            "description": "Reference fields",
+            "schema": TenantPostViewSchema
+        },
+    })
+    def get(self):
+        """
+        Fetch By ID
+        """
+        template = Tenant.TEMPLATE
+        log.info('template: %s', template)
+        return jsonify({'record': template}), 200
+
+
 class TenantPostView(ExtSwaggerView):
     tags = TAGS
     parameters = [{

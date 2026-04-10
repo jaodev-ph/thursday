@@ -38,6 +38,16 @@ const tenantCrud: CrudConfig = {
 
 <template>
   <section class="container-fluid p-0">
+    <div class="d-flex justify-content-end mb-3">
+      <router-link
+        :to="{ name: 'TenantsNew' }"
+        class="btn btn-warning"
+      >
+        <i class="bi bi-plus" style="font-weight: bold;"></i>
+  
+        New
+      </router-link>
+    </div>
     <CrudTable
       title="Tenants"
       :crud="tenantCrud"

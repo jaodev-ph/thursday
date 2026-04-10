@@ -33,8 +33,6 @@ services:
             PYTHONPATH: "${PYTHONPATH}:/srv/thursday"
             TZ: "Asia/Manila"
             # Vite HMR: browser uses host:5188 (nginx); tell client to open ws on that port, not spa:5173
-            VITE_HMR_CLIENT_PORT: '5188'
-            VITE_HMR_HOST: 'frontend'
         # command: ['ping', 'localhost']
     api:
         container_name: thursday_api

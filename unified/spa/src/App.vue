@@ -5,7 +5,9 @@ import AppShell from '@/components/layout/AppShell.vue'
 
 const route = useRoute()
 
-const useShell = computed(() => route.meta.layout !== 'landing')
+const useShell = computed(
+  () => route.meta.layout !== 'landing' && route.meta.layout !== 'login',
+)
 </script>
 
 <template>

@@ -12,7 +12,7 @@ const props = withDefaults(
     crud: CrudConfig
     pageSizeOptions?: number[]
     initialPageSize?: number
-    searchPlaceholder?: string
+    searchPlaceholder?: string,
   }>(),
   {
     title: 'Items',
@@ -56,6 +56,10 @@ const endRow = computed(() => Math.min(currentPage.value * pageSize.value, filte
 
 let searchDebounce: ReturnType<typeof setTimeout> | null = null
 let requestId = 0
+
+let isAddMode = computed(() => {
+  return props.crud.components && props.crud.components.new
+})
 
 watch(searchInput, (value) => {
   if (searchDebounce) {
@@ -130,6 +134,7 @@ function onSortChanged(ctx: { sortBy: string; sortDesc: boolean }) {
 }
 
 onBeforeUnmount(() => {
+  console.log('onBeforeUnmount')
   if (searchDebounce) {
     clearTimeout(searchDebounce)
   }
